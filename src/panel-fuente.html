@@ -518,6 +518,10 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
             <span>Asesor</span>
             <select id="selAsesor"><option value="">Todos los asesores</option></select>
           </label>
+          <label class="filtro" id="filtroRespuesta" hidden>
+            <span>Respuesta</span>
+            <select id="selRespuesta"><option value="">Todas las respuestas</option></select>
+          </label>
           <div class="search">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <input id="sheetSearch" type="search" placeholder="Buscar en esta hoja…" autocomplete="off">
@@ -619,6 +623,7 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
     search: "",
     soloPeriodo: true,
     asesor: "",
+    respuesta: "",
     atrasado: false,
     limit: 200,
     retried: false
@@ -1780,6 +1785,36 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
     sel.value = state.asesor || "";
   }
 
+  // Difusiones: quedarse solo con un tipo de respuesta (columna "Respuesta").
+  function poblarFiltroRespuesta(t, base, idx) {
+    var wrap = $("#filtroRespuesta");
+    var sel = $("#selRespuesta");
+    if (idx < 0) {
+      wrap.hidden = true;
+      state.respuesta = "";
+      return;
+    }
+    var cuenta = {};
+    base.forEach(function (r) {
+      var v = esc(r[idx]).trim() || "Sin respuesta";
+      cuenta[v] = (cuenta[v] || 0) + 1;
+    });
+    var tipos = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a] || a.localeCompare(b, "es"); });
+    if (state.respuesta && !cuenta[state.respuesta]) { tipos.unshift(state.respuesta); cuenta[state.respuesta] = 0; }
+
+    wrap.hidden = false;
+    sel.textContent = "";
+    var todas = el("option", "", "Todas las respuestas · " + nf.format(base.length));
+    todas.value = "";
+    sel.appendChild(todas);
+    tipos.forEach(function (n) {
+      var o = el("option", "", n + " · " + nf.format(cuenta[n]));
+      o.value = n;
+      sel.appendChild(o);
+    });
+    sel.value = state.respuesta || "";
+  }
+
   function renderSheet() {
     var name = state.view;
     var t = state.tabs[name];
@@ -1801,6 +1836,11 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
       var buscado = norm(state.asesor);
       base = base.filter(function (r) { return norm(asesorDeFila(idxAsesor, r)) === buscado; });
     }
+    var idxResp = rolDe(name) === "difusiones" ? colIdx(t, /^Respuesta$/i) : -1;
+    poblarFiltroRespuesta(t, base, idxResp);
+    if (state.respuesta && idxResp >= 0) {
+      base = base.filter(function (r) { return (esc(r[idxResp]).trim() || "Sin respuesta") === state.respuesta; });
+    }
     var q = norm(state.search);
     var rows = q ? base.filter(function (r) { return norm(r.join(" ")).indexOf(q) >= 0; }) : base;
     $("#sheetCount").textContent = nf.format(rows.length) + (q ? " de " + nf.format(base.length) : "") + " filas · " + t.cols + " columnas";
@@ -1816,6 +1856,12 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
 
     if (!rows.length) {
       var fueraDePeriodo = rolDe(name) === "difusiones" && state.soloPeriodo && PERIODO.key && t.rows.length > 0;
+      if (state.respuesta && !q) {
+        scroll.appendChild(emptyState("Sin respuestas “" + state.respuesta + "”",
+          "No hay filas con esa respuesta" + (state.asesor ? " para " + state.asesor : "") + "."));
+        foot.appendChild(el("span", "", "0 filas"));
+        return;
+      }
       if (state.asesor && !q) {
         scroll.appendChild(emptyState("Sin filas de " + state.asesor,
           "Este asesor no tiene registros en la hoja " + name +
@@ -1892,6 +1938,7 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
     state.view = v;
     state.search = "";
     state.asesor = "";
+    state.respuesta = "";
     state.limit = 200;
     $("#sheetSearch").value = "";
     Array.prototype.forEach.call(document.querySelectorAll(".nav-btn"), function (b) {
@@ -1958,6 +2005,11 @@ table.data tr.total td{background:var(--surface-3); font-weight:600; color:var(-
   });
   $("#selAsesor").addEventListener("change", function (e) {
     state.asesor = e.target.value;
+    state.limit = 200;
+    renderSheet();
+  });
+  $("#selRespuesta").addEventListener("change", function (e) {
+    state.respuesta = e.target.value;
     state.limit = 200;
     renderSheet();
   });
