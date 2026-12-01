@@ -50,7 +50,8 @@ const GRUPOS = [
     // Fechas en dd/mm/aaaa. Las metas van por nombre del asesor.
     // Equipo = reparto de Holding (el mismo de One Storage) más Gerardo Acosta,
     // que ya recibe leads de la campaña. Objetivo total: 750 registros
-    // (pedido 5 nov), repartido parejo: 94 a seis asesores y 93 a dos.
+    // (pedido 5 nov), repartido parejo. Edwin Euceda salió del equipo (1 dic):
+    // 750 entre 7 asesores = 108 a uno y 107 a seis.
     evento: {
       anio: "2026",
       objetivo: 750,
@@ -60,21 +61,19 @@ const GRUPOS = [
         { id: "14787567", nombre: "Alejandra May" },
         { id: "12260927", nombre: "Ana Hernández" },
         { id: "15481887", nombre: "Arlette Zuñiga" },
-        { id: "14579251", nombre: "Edwin Euceda" },
         { id: "15738151", nombre: "Fernando Alcaraz" },
         { id: "16060143", nombre: "Gerardo Acosta" },
         { id: "15948819", nombre: "Rafael Turullols" },
         { id: "13326296", nombre: "Ricardo Maza" },
       ],
       metas: {
-        "Alejandra May": 94,
-        "Ana Hernández": 94,
-        "Arlette Zuñiga": 94,
-        "Edwin Euceda": 94,
-        "Fernando Alcaraz": 94,
-        "Gerardo Acosta": 94,
-        "Rafael Turullols": 93,
-        "Ricardo Maza": 93,
+        "Alejandra May": 108,
+        "Ana Hernández": 107,
+        "Arlette Zuñiga": 107,
+        "Fernando Alcaraz": 107,
+        "Gerardo Acosta": 107,
+        "Rafael Turullols": 107,
+        "Ricardo Maza": 107,
       },
     },
     hojas: [
